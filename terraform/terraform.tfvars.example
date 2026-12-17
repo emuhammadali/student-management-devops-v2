@@ -1,0 +1,3 @@
+image_name    = "student-management-terraform"
+container_name = "student-management-terraform"
+host_port      = 5002

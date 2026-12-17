@@ -1,0 +1,26 @@
+---
+- name: Prepare Student Management deployment configuration
+  hosts: local
+  gather_facts: false
+  vars:
+    project_root: "{{ playbook_dir }}/.."
+  tasks:
+    - name: Ensure deployment configuration directory exists
+      ansible.builtin.file:
+        path: "{{ project_root }}/ansible/managed"
+        state: directory
+        mode: "0755"
+
+    - name: Install managed application environment file
+      ansible.builtin.copy:
+        dest: "{{ project_root }}/ansible/managed/app.env"
+        content: |
+          PORT=5000
+          DATABASE_PATH=/app/data/students.db
+        mode: "0644"
+
+    - name: Ensure Docker Compose deployment file is present
+      ansible.builtin.stat:
+        path: "{{ project_root }}/docker-compose.yml"
+      register: compose_file
+      failed_when: not compose_file.stat.exists
