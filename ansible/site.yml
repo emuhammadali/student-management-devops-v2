@@ -1,26 +1,36 @@
 ---
-- name: Prepare Student Management deployment configuration
+- name: Configure Student Management deployment
   hosts: local
   gather_facts: false
+
   vars:
-    project_root: "{{ playbook_dir }}/.."
+    config_dir: "{{ lookup('env', 'HOME') }}/student-management-v2-config"
+    project_dir: "{{ playbook_dir }}/.."
+
   tasks:
-    - name: Ensure deployment configuration directory exists
+
+    - name: Create deployment configuration directory
       ansible.builtin.file:
-        path: "{{ project_root }}/ansible/managed"
+        path: "{{ config_dir }}"
         state: directory
         mode: "0755"
 
-    - name: Install managed application environment file
+    - name: Configure application environment
       ansible.builtin.copy:
-        dest: "{{ project_root }}/ansible/managed/app.env"
+        dest: "{{ config_dir }}/app.env"
         content: |
-          PORT=5000
-          DATABASE_PATH=/app/data/students.db
-        mode: "0644"
+          APP_PORT=5000
+          SECRET_KEY=ansible-local-demo-key
+        mode: "0600"
 
-    - name: Ensure Docker Compose deployment file is present
+    - name: Verify Docker Compose configuration exists
       ansible.builtin.stat:
-        path: "{{ project_root }}/docker-compose.yml"
+        path: "{{ project_dir }}/docker-compose.yml"
       register: compose_file
-      failed_when: not compose_file.stat.exists
+
+    - name: Validate deployment configuration
+      ansible.builtin.assert:
+        that:
+          - compose_file.stat.exists
+        fail_msg: "Docker Compose configuration is missing"
+        success_msg: "Deployment configuration is available"

@@ -1,6 +1,5 @@
 output "application_url" {
-  description = "URL of the locally provisioned Student Management System"
-  value       = "http://localhost:${var.host_port}"
+  value = "http://localhost:${var.host_port}"
 }
 
 output "container_name" {
@@ -9,4 +8,8 @@ output "container_name" {
 
 output "network_name" {
   value = docker_network.student_network.name
+}
+
+output "volume_name" {
+  value = docker_volume.student_data.name
 }

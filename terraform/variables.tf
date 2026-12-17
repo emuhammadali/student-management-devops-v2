@@ -1,17 +1,17 @@
 variable "image_name" {
-  description = "Local Docker image name for the student application"
+  description = "Docker image name"
   type        = string
-  default     = "student-management-terraform"
+  default     = "student-management-v2-terraform"
 }
 
 variable "container_name" {
-  description = "Name of the application container"
+  description = "Docker container name"
   type        = string
-  default     = "student-management-terraform"
+  default     = "student-management-v2-tf"
 }
 
 variable "host_port" {
-  description = "Host port mapped to the Flask app's port 5000"
+  description = "Application host port"
   type        = number
   default     = 5002
 }
