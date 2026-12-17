@@ -1,27 +1,45 @@
 name: Student Management CI
+
 on:
   push:
-    branches: [main, development, "feature/**"]
+    branches:
+      - main
+      - development
+      - 'feature/**'
+
   pull_request:
-    branches: [main, development]
+    branches:
+      - main
+      - development
+
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout source
+      - name: Checkout source code
         uses: actions/checkout@v4
-      - name: Set up Python
+
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-          cache: pip
+          python-version: '3.12'
+
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Build application package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build application
         run: python -m compileall -q app tests
+
       - name: Run automated tests
-        run: python -m pytest -q
+        run: python -m pytest -v
+
       - name: Build Docker image
-        run: docker build -t student-management:${{ github.sha }} .
+        run: docker build -t student-management:ci .
